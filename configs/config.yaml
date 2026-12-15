@@ -1,0 +1,25 @@
+paths:
+  raw_data: data/raw/demand.csv
+  processed_data: data/processed/features.parquet
+  model_dir: models
+
+data:
+  timestamp_col: timestamp
+  target_col: demand
+  freq: h            # pandas frequency of the series (h = hourly)
+
+features:
+  lags: [1, 2, 3, 24, 48, 168]       # in periods of `freq`
+  rolling_windows: [24, 168]
+  calendar: true
+
+split:
+  test_size: 0.2     # last 20% of the timeline is held out
+
+model:
+  name: hist_gradient_boosting
+  params:
+    max_iter: 500
+    learning_rate: 0.05
+    max_leaf_nodes: 31
+    random_state: 42
