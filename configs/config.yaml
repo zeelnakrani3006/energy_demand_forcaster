@@ -1,20 +1,39 @@
 paths:
+  opsd_file: data/raw/opsd_time_series_60min.csv   # full OPSD download (cached)
   raw_data: data/raw/demand.csv
+  weather_data: data/external/weather_de.csv
   processed_data: data/processed/features.parquet
   model_dir: models
+  metrics: reports/metrics.json
+  forecast_plot: reports/figures/forecast_vs_actual.png
 
 data:
-  timestamp_col: timestamp
-  target_col: demand
-  freq: h            # pandas frequency of the series (h = hourly)
+  country: DE
+  timezone: Europe/Berlin
+  timestamp_col: timestamp   # stored in UTC
+  target_col: demand         # MW
+  freq: h                    # pandas frequency of the series (h = hourly)
+  horizon: 24                # day-ahead: features only use data >= 24 h old
+
+weather:
+  variables: [temperature_2m, relative_humidity_2m, wind_speed_10m, shortwave_radiation]
+  cities:                    # averaged into one national series
+    berlin:    {lat: 52.52, lon: 13.41}
+    hamburg:   {lat: 53.55, lon: 9.99}
+    munich:    {lat: 48.14, lon: 11.58}
+    cologne:   {lat: 50.94, lon: 6.96}
+    frankfurt: {lat: 50.11, lon: 8.68}
 
 features:
-  lags: [1, 2, 3, 24, 48, 168]       # in periods of `freq`
+  lags: [24, 48, 168, 336]   # in periods of `freq`; must all be >= horizon
   rolling_windows: [24, 168]
   calendar: true
 
 split:
-  test_size: 0.2     # last 20% of the timeline is held out
+  test_size: 0.2             # last 20% of the timeline is held out
+
+evaluation:
+  baseline_lags: [24, 168]   # seasonal naive: same hour yesterday / last week
 
 model:
   name: hist_gradient_boosting
